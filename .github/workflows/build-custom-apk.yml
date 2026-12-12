@@ -1,0 +1,45 @@
+name: Build Custom APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    name: Build arm64 APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: "zulu"
+          java-version: "17"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Apply patch (best effort)
+        shell: pwsh
+        continue-on-error: true
+        run: lib/scripts/patch.ps1 android
+
+      - name: Build APK (arm64)
+        run: flutter build apk --release --target-platform android-arm64 --dart-define=pili.name=2.2.1 --dart-define=pili.code=1
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          name: PiliPlus-custom-arm64
+          path: build/app/outputs/flutter-apk/app-release.apk
