@@ -176,37 +176,6 @@ List<SettingsModel> get extraSettings => [
     subtitle: '请确定手机设置中已开启震动反馈',
   ),
   const SwitchModel(
-    title: '大家都在搜',
-    subtitle: '是否展示「大家都在搜」',
-    leading: Icon(Icons.data_thresholding_outlined),
-    setKey: SettingBoxKey.enableHotKey,
-    defaultVal: true,
-  ),
-  const SwitchModel(
-    title: '搜索发现',
-    subtitle: '是否展示「搜索发现」',
-    leading: Icon(Icons.search_outlined),
-    setKey: SettingBoxKey.enableSearchRcmd,
-    defaultVal: true,
-  ),
-  SwitchModel(
-    title: '搜索默认词',
-    subtitle: '是否展示搜索框默认词',
-    leading: const Icon(Icons.whatshot_outlined),
-    setKey: SettingBoxKey.enableSearchWord,
-    defaultVal: false,
-    onChanged: (val) {
-      try {
-        final controller = Get.find<HomeController>()..enableSearchWord = val;
-        if (val) {
-          controller.querySearchDefault();
-        } else {
-          controller.defaultSearch.value = '';
-        }
-      } catch (_) {}
-    },
-  ),
-  const SwitchModel(
     title: '快速收藏',
     subtitle: '点击设置默认收藏夹\n点按收藏至默认，长按选择文件夹',
     leading: Icon(Icons.bookmark_add_outlined),

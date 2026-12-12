@@ -380,7 +380,9 @@ List<SettingsModel> get styleSettings => [
     leading: const Icon(Icons.home_outlined),
     title: '默认启动页',
     value: () => Pref.defaultHomePage,
-    items: NavigationBarType.values,
+    items: NavigationBarType.values
+        .where((e) => e != NavigationBarType.dynamics)
+        .toList(),
     onSelected: (value, setState) {
       GStorage.setting
           .put(SettingBoxKey.defaultHomePage, value.index)
@@ -392,19 +394,6 @@ List<SettingsModel> get styleSettings => [
     title: '滑动动画弹簧参数',
     leading: Icon(Icons.chrome_reader_mode_outlined),
     onTap: _showSpringDialog,
-  ),
-  NormalModel(
-    onTap: (context, setState) => Get.toNamed(
-      '/barSetting',
-      arguments: {
-        'key': SettingBoxKey.tabBarSort,
-        'defaultBars': HomeTabType.values,
-        'title': '首页标签页',
-      },
-    ),
-    title: '首页标签页',
-    subtitle: '删除或调换首页标签页',
-    leading: const Icon(Icons.toc_outlined),
   ),
   NormalModel(
     onTap: (context, setState) => Get.toNamed(

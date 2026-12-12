@@ -44,6 +44,11 @@ class _SettingPageState extends State<SettingPage> {
 
   static const List<_SettingsModel> _items = [
     _SettingsModel(
+      type: .focusSetting,
+      subtitle: '时段内只能浏览网课页',
+      icon: Icon(Icons.timer_outlined),
+    ),
+    _SettingsModel(
       type: .privacySetting,
       subtitle: '账号、黑名单',
       icon: Icon(Icons.privacy_tip_outlined),

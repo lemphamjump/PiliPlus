@@ -22,8 +22,8 @@ class HomeController extends GetxController
   RxBool? showTopBar;
   late final bool hideTopBar;
 
-  bool enableSearchWord = Pref.enableSearchWord;
-  late final RxString defaultSearch = ''.obs;
+  bool enableSearchWord = false; // 搜索热词推荐已移除
+  late final RxString defaultSearch = '搜索'.obs;
   late int lateCheckSearchAt = 0;
 
   ScrollOrRefreshMixin get controller => tabs[tabController.index].ctr();
@@ -56,11 +56,18 @@ class HomeController extends GetxController
     setTabConfig();
   }
 
+  // 首页推荐流已移除，刷新/吸顶相关调用改为空实现，避免 RcmdController 未注册崩溃
   @override
-  Future<void> onRefresh() => controller.onRefresh();
+  Future<void> onRefresh() async {}
 
   @override
-  Future<void> showRefresh() => controller.showRefresh();
+  Future<void> showRefresh() async {}
+
+  @override
+  void toTopOrRefresh() {}
+
+  @override
+  void animateToTop() {}
 
   void setTabConfig() {
     final tabs = GStorage.setting.get(SettingBoxKey.tabBarSort) as List?;

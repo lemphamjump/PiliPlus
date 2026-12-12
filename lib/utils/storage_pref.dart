@@ -389,8 +389,20 @@ abstract final class Pref {
   static bool get showViewPoints =>
       _setting.get(SettingBoxKey.showViewPoints, defaultValue: true);
 
-  static bool get showRelatedVideo =>
-      _setting.get(SettingBoxKey.showRelatedVideo, defaultValue: true);
+  // 相关视频推荐已移除，始终关闭
+  static bool get showRelatedVideo => false;
+
+  // 强专注模式：时段内只允许浏览网课页
+  static bool get focusEnabled =>
+      _setting.get(SettingBoxKey.focusEnabled, defaultValue: false);
+
+  /// 距 0 点的分钟数，默认 19:00
+  static int get focusStartMinute =>
+      _setting.get(SettingBoxKey.focusStartMinute, defaultValue: 19 * 60);
+
+  /// 距 0 点的分钟数，默认 21:30
+  static int get focusEndMinute =>
+      _setting.get(SettingBoxKey.focusEndMinute, defaultValue: 21 * 60 + 30);
 
   static bool get showVideoReply =>
       _setting.get(SettingBoxKey.showVideoReply, defaultValue: true);

@@ -158,12 +158,6 @@ List<SettingsModel> get playSettings => [
     defaultVal: false,
   ),
   const SwitchModel(
-    title: '视频页显示相关视频',
-    leading: Icon(MdiIcons.motionPlayOutline),
-    setKey: SettingBoxKey.showRelatedVideo,
-    defaultVal: true,
-  ),
-  const SwitchModel(
     title: '默认展开视频简介',
     leading: Icon(Icons.expand_more),
     setKey: SettingBoxKey.alwaysExpandIntroPanel,
@@ -407,7 +401,9 @@ List<SettingsModel> get playSettings => [
     title: '播放顺序',
     leading: const Icon(Icons.repeat),
     value: () => Pref.playRepeat,
-    items: PlayRepeat.values,
+    items: PlayRepeat.values
+        .where((e) => e != PlayRepeat.autoPlayRelated)
+        .toList(),
     onSelected: (value, setState) => GStorage.video
         .put(VideoBoxKey.playRepeat, value.index)
         .whenComplete(setState),

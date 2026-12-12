@@ -1,6 +1,7 @@
 import 'package:PiliPlus/pages/setting/models/dm_settings.dart';
 import 'package:PiliPlus/pages/setting/models/dyn_settings.dart';
 import 'package:PiliPlus/pages/setting/models/extra_settings.dart';
+import 'package:PiliPlus/pages/setting/models/focus_settings.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/models/play_settings.dart';
 import 'package:PiliPlus/pages/setting/models/privacy_settings.dart';
@@ -11,6 +12,7 @@ import 'package:PiliPlus/pages/setting/models/video_settings.dart';
 
 enum SettingType {
   privacySetting('隐私设置'),
+  focusSetting('强专注模式'),
   recommendSetting('推荐流设置'),
   videoSetting('音视频设置'),
   playSetting('播放器设置'),
@@ -28,6 +30,7 @@ enum SettingType {
 
   List<SettingsModel> get settings => switch (this) {
     .privacySetting => privacySettings,
+    .focusSetting => focusSettings,
     .recommendSetting => recommendSettings,
     .videoSetting => videoSettings,
     .playSetting => playSettings,

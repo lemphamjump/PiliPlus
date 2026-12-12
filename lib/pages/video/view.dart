@@ -269,8 +269,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             plPlayerController!.play(repeat: true);
           case PlayRepeat.listOrder:
           case PlayRepeat.listCycle:
-          case PlayRepeat.autoPlayRelated:
             exitFlag = !introController.nextPlay();
+          // 播完自动连播相关推荐已移除，按暂停处理
+          case PlayRepeat.autoPlayRelated:
           case PlayRepeat.pause:
         }
       }

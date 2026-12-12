@@ -13,6 +13,7 @@ import 'package:PiliPlus/pages/dynamics/controller.dart';
 import 'package:PiliPlus/pages/home/controller.dart';
 import 'package:PiliPlus/pages/mine/view.dart';
 import 'package:PiliPlus/services/account_service.dart';
+import 'package:PiliPlus/services/focus_mode.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/iterable_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
@@ -77,6 +78,9 @@ class MainController extends GetxController
     }
 
     setNavBarConfig();
+
+    // 强专注模式：启动计时器，按时段自动接管主页
+    FocusMode.instance.evaluate();
 
     controller = mainTabBarView
         ? TabController(
@@ -235,7 +239,9 @@ class MainController extends GetxController
           .map(NavigationBarType.values.elementAt)
           .toList();
     }
-    this.navigationBars = navigationBars;
+    this.navigationBars = navigationBars
+        .where((e) => e != NavigationBarType.dynamics)
+        .toList();
     final defPage = Pref.defaultHomePage;
     selectedIndex.value = math.max(0, navigationBars.indexOf(defPage));
   }
@@ -313,6 +319,7 @@ class MainController extends GetxController
           const Duration(milliseconds: 500),
           () => switch (currentNav) {
             .home => homeController.showRefresh(),
+            .study => null,
             .dynamics => dynamicController.showRefresh(),
             .mine => null,
           },
