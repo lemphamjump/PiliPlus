@@ -35,7 +35,12 @@ jobs:
         run: lib/scripts/patch.ps1 android
 
       - name: Build APK (arm64)
-        run: flutter build apk --release --target-platform android-arm64 --dart-define=pili.name=2.2.1 --dart-define=pili.code=1
+        run: |
+          flutter build apk --release --target-platform android-arm64 \
+            --dart-define=pili.name=2.2.1 \
+            --dart-define=pili.code=1 \
+            --dart-define=pili.time=$(date +%s) \
+            --dart-define=pili.hash=$(git rev-parse --short HEAD)
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
