@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 List<SettingsModel> get focusSettings => [
   SwitchModel(
     title: '强专注模式',
-    subtitle: '开启后，设定时段内只能浏览「网课」页',
+    subtitle: '设定时段内看普通视频要消耗网课换来的额度',
     leading: const Icon(Icons.timer_outlined),
     setKey: SettingBoxKey.focusEnabled,
     defaultVal: false,
@@ -28,7 +28,7 @@ List<SettingsModel> get focusSettings => [
   ),
   const NormalModel(
     title: '说明',
-    subtitle: '时段支持跨零点；专注期间主页会被网课页接管，已打开的视频/搜索页会自动关闭',
+    subtitle: '25 分钟网课 = 1 分钟普通视频；每天 4 点清零；可预支 15 分钟；0–10 点加助眠内容；时间以网络时间为准',
     leading: Icon(Icons.info_outline),
   ),
 ];

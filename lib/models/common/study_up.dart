@@ -61,9 +61,46 @@ const List<StudyUp> studyUps = [
   ),
 ];
 
+const List<StudyUp> sleepUps = [
+  StudyUp(
+    mid: 72270557,
+    name: '芳斯塔芙',
+    subject: '科普 · 助眠',
+    avatar:
+        'https://i2.hdslb.com/bfs/face/b6c4669d05df92eb45a410ba1ceb1bba34873f1e.jpg',
+    fans: '505万',
+  ),
+  StudyUp(
+    mid: 35868098,
+    name: '长河劫',
+    subject: '科技史 · 助眠',
+    avatar:
+        'https://i2.hdslb.com/bfs/face/e9bb17954ce1622b357cba730ed09b5bdc56dcf6.jpg',
+    fans: '44.7万',
+  ),
+  StudyUp(
+    mid: 8019404,
+    name: '喵工智能KONG',
+    subject: 'AI · 助眠',
+    avatar:
+        'https://i2.hdslb.com/bfs/face/d3f0c159c976a46ce8379c532055c30c1c97159c.jpg',
+    fans: '9.4万',
+  ),
+];
+
+List<StudyUp> get allStudyUps => [...studyUps, ...sleepUps];
+
 StudyUp? studyUpOf(int? mid) {
   if (mid == null) return null;
   for (final up in studyUps) {
+    if (up.mid == mid) return up;
+  }
+  return null;
+}
+
+StudyUp? sleepUpOf(int? mid) {
+  if (mid == null) return null;
+  for (final up in sleepUps) {
     if (up.mid == mid) return up;
   }
   return null;

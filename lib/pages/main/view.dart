@@ -9,7 +9,6 @@ import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
-import 'package:PiliPlus/pages/study/view.dart';
 import 'package:PiliPlus/services/focus_mode.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
@@ -318,10 +317,7 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   Widget build(BuildContext context) {
-    final focus = FocusMode.instance;
-    return Obx(
-      () => focus.isActive.value ? const FocusStudyPage() : _buildMain(context),
-    );
+    return _buildMain(context);
   }
 
   Widget _buildMain(BuildContext context) {

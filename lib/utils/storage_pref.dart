@@ -400,6 +400,27 @@ abstract final class Pref {
   static int get focusEndMinute =>
       _setting.get(SettingBoxKey.focusEndMinute, defaultValue: 21 * 60 + 30);
 
+  /// 今日网课兑换的可用额度（秒），每天 4 点清零
+  static int get focusCreditEarned =>
+      _setting.get(SettingBoxKey.focusCreditEarned, defaultValue: 0);
+
+  /// 预支的额度（秒），永久累计
+  static int get focusCreditBorrowed =>
+      _setting.get(SettingBoxKey.focusCreditBorrowed, defaultValue: 0);
+
+  /// 预支欠款（秒），永久累计，由网课观看时长按 25:1 归还
+  static int get focusDebt =>
+      _setting.get(SettingBoxKey.focusDebt, defaultValue: 0);
+
+  static int get focusStudySeconds =>
+      _setting.get(SettingBoxKey.focusStudySeconds, defaultValue: 0);
+
+  static int get focusStudyRemainder =>
+      _setting.get(SettingBoxKey.focusStudyRemainder, defaultValue: 0);
+
+  static String get focusDayKey =>
+      _setting.get(SettingBoxKey.focusDayKey, defaultValue: '');
+
   static bool get showVideoReply =>
       _setting.get(SettingBoxKey.showVideoReply, defaultValue: true);
 

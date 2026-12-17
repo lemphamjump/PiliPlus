@@ -25,7 +25,7 @@ class StudyController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    for (final up in studyUps) {
+    for (final up in allStudyUps) {
       load(up);
     }
   }

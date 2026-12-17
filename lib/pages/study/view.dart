@@ -26,7 +26,7 @@ class _StudyPageState extends State<StudyPage> {
     final colorScheme = ColorScheme.of(context);
     return RefreshIndicator(
       onRefresh: () async {
-        for (final up in studyUps) {
+        for (final up in allStudyUps) {
           await _controller.load(up, refresh: true);
         }
       },
@@ -39,6 +39,28 @@ class _StudyPageState extends State<StudyPage> {
         ),
         children: [
           _buildHeader(colorScheme),
+          Obx(() {
+            if (!FocusMode.instance.sleepTime.value) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 16, bottom: 2),
+                  child: Text(
+                    '助眠 · 0:00–10:00',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+                for (final up in sleepUps) _buildSection(up, colorScheme),
+              ],
+            );
+          }),
           for (final up in studyUps) _buildSection(up, colorScheme),
         ],
       ),
@@ -47,33 +69,97 @@ class _StudyPageState extends State<StudyPage> {
 
   Widget _buildHeader(ColorScheme colorScheme) {
     return Obx(() {
-      final focusing = FocusMode.instance.isActive.value;
-      return Row(
+      final focus = FocusMode.instance;
+      final focusing = focus.isActive.value;
+      final onBreak = focus.onBreak.value;
+      final chipText = onBreak
+          ? '休息中'
+          : focusing
+          ? '专注中 ${focus.windowText}'
+          : '专注时段 ${focus.windowText}';
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '网课',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w600,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const Spacer(),
-          if (focusing)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                '专注中 ${FocusMode.instance.windowText}',
+          Row(
+            children: [
+              Text(
+                '网课',
                 style: TextStyle(
-                  fontSize: 12,
-                  color: colorScheme.onPrimaryContainer,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
                 ),
               ),
-            ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: focusing
+                      ? colorScheme.primaryContainer
+                      : colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  chipText,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: focusing
+                        ? colorScheme.onPrimaryContainer
+                        : colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '今日网课 ${FocusMode.formatDuration(focus.studyToday.value)} · '
+            '可用额度 ${FocusMode.formatDuration(focus.totalCredit)} · '
+            '欠款 ${FocusMode.formatDuration(focus.debt.value)}',
+            style: TextStyle(fontSize: 12, color: colorScheme.outline),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '25 分钟网课 = 1 分钟普通视频，额度每天 4 点清零',
+            style: TextStyle(fontSize: 11, color: colorScheme.outline),
+          ),
+          Row(
+            children: [
+              PopupMenuButton<int>(
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 5, child: Text('休息 5 分钟')),
+                  PopupMenuItem(value: 10, child: Text('休息 10 分钟')),
+                  PopupMenuItem(value: 15, child: Text('休息 15 分钟')),
+                ],
+                onSelected: focus.requestBreak,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    onBreak ? '休息中…' : '申请休息',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              TextButton(
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+                onPressed: focus.borrow15,
+                child: const Text(
+                  '预支 15 分钟',
+                  style: TextStyle(fontSize: 13),
+                ),
+              ),
+            ],
+          ),
         ],
       );
     });

@@ -9,6 +9,7 @@ import 'package:PiliPlus/http/browser_ua.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/video.dart';
+import 'package:PiliPlus/services/focus_mode.dart';
 import 'package:PiliPlus/models/common/account_type.dart';
 import 'package:PiliPlus/models/common/audio_normalization.dart';
 import 'package:PiliPlus/models/common/super_resolution_type.dart';
@@ -1088,6 +1089,13 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           }
 
           this.position.value = posInSeconds;
+
+          if (FocusMode.instance.onPlaybackPosition(
+            FocusMode.instance.currentOwnerMid,
+            posInSeconds,
+          )) {
+            pause();
+          }
 
           makeHeartBeat(posInSeconds);
         }
