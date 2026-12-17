@@ -235,23 +235,10 @@ class FocusMode extends GetxService {
   bool get canBorrow =>
       !Pref.focusBorrowUsed && borrowed.value == 0 && debt.value == 0;
 
-  /// 今天是否还能申请休息：需先看过网课，且每天只能休息一次
-  bool get canBreak =>
-      studyToday.value >= 60 && Pref.focusBreakDay != _keyOfNow;
-
   /// 申请休息（5/10/15 分钟），休息期间不限额、也不累计
   void requestBreak(int minutes) {
-    if (!canBreak) {
-      if (studyToday.value < 60) {
-        SmartDialog.showToast('先看几分钟网课再申请休息');
-      } else {
-        SmartDialog.showToast('今天的休息机会已经用完了');
-      }
-      return;
-    }
     _breakUntil = now.add(Duration(minutes: minutes));
     onBreak.value = true;
-    GStorage.setting.put(SettingBoxKey.focusBreakDay, _keyOfNow);
     SmartDialog.showToast('已进入休息，$minutes 分钟内不限额');
   }
 
