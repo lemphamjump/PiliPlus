@@ -421,6 +421,12 @@ abstract final class Pref {
   static String get focusDayKey =>
       _setting.get(SettingBoxKey.focusDayKey, defaultValue: '');
 
+  static bool get focusBorrowUsed =>
+      _setting.get(SettingBoxKey.focusBorrowUsed, defaultValue: false);
+
+  static String get focusBreakDay =>
+      _setting.get(SettingBoxKey.focusBreakDay, defaultValue: '');
+
   static bool get showVideoReply =>
       _setting.get(SettingBoxKey.showVideoReply, defaultValue: true);
 

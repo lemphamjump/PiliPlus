@@ -48,6 +48,11 @@ class FocusMode extends GetxService {
   /// 当前正在播放的视频的 UP 主 mid（由视频页写入）
   int? currentOwnerMid;
 
+  int? _lastMid;
+  final Stopwatch _tickSw = Stopwatch()..start();
+  Duration _lastTickElapsed = Duration.zero;
+  int _tickAccumMs = 0;
+
   int _lastPosition = -1;
   int _remainder = 0;
   String _dayKey = '';
@@ -213,18 +218,40 @@ class FocusMode extends GetxService {
     _saveThrottled();
   }
 
-  /// 预支 15 分钟额度，永久有效，欠款靠网课归还
+  /// 预支 15 分钟额度，永久有效，欠款靠网课归还。
+  /// 整个应用生命周期内只能预支一次。
   void borrow15() {
+    if (Pref.focusBorrowUsed || borrowed.value > 0 || debt.value > 0) {
+      SmartDialog.showToast('预支机会已用完');
+      return;
+    }
     borrowed.value += 15 * 60;
     debt.value += 15 * 60;
+    GStorage.setting.put(SettingBoxKey.focusBorrowUsed, true);
     _save();
     SmartDialog.showToast('已预支 15 分钟，需要通过观看网课归还');
   }
 
+  bool get canBorrow =>
+      !Pref.focusBorrowUsed && borrowed.value == 0 && debt.value == 0;
+
+  /// 今天是否还能申请休息：需先看过网课，且每天只能休息一次
+  bool get canBreak =>
+      studyToday.value >= 60 && Pref.focusBreakDay != _keyOfNow;
+
   /// 申请休息（5/10/15 分钟），休息期间不限额、也不累计
   void requestBreak(int minutes) {
+    if (!canBreak) {
+      if (studyToday.value < 60) {
+        SmartDialog.showToast('先看几分钟网课再申请休息');
+      } else {
+        SmartDialog.showToast('今天的休息机会已经用完了');
+      }
+      return;
+    }
     _breakUntil = now.add(Duration(minutes: minutes));
     onBreak.value = true;
+    GStorage.setting.put(SettingBoxKey.focusBreakDay, _keyOfNow);
     SmartDialog.showToast('已进入休息，$minutes 分钟内不限额');
   }
 
@@ -241,11 +268,27 @@ class FocusMode extends GetxService {
   /// 播放器每前进一秒调用一次。
   /// 返回 true 表示额度耗尽，调用方应暂停播放。
   bool onPlaybackPosition(int? mid, int posSeconds) {
+    // 用真实流逝时间计费（1 秒烧 1 秒），避免倍速播放少扣额度
+    final elapsed = _tickSw.elapsed;
+    final elapsedMs = (elapsed - _lastTickElapsed).inMilliseconds;
+    _lastTickElapsed = elapsed;
+    if (mid != _lastMid) {
+      _lastMid = mid;
+      _lastPosition = posSeconds;
+      _tickAccumMs = 0;
+      return false;
+    }
     final prev = _lastPosition;
     _lastPosition = posSeconds;
+    if (posSeconds <= prev) return false; // 暂停或回退
+    if (elapsedMs <= 0) return false;
+
     if (!isActive.value || onBreak.value) return false;
-    final delta = posSeconds - prev;
-    if (delta <= 0 || delta > 5) return false;
+    _tickAccumMs += elapsedMs;
+    var delta = _tickAccumMs ~/ 1000;
+    if (delta <= 0) return false;
+    _tickAccumMs %= 1000;
+    if (delta > 3) delta = 3; // 长时间无事件（暂停/切后台）最多按 3 秒算
 
     if (studyUpOf(mid) != null) {
       addStudySeconds(delta);

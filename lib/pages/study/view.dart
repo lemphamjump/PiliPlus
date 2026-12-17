@@ -4,6 +4,7 @@ import 'package:PiliPlus/models/common/study_up.dart';
 import 'package:PiliPlus/models_new/space/space_archive/item.dart';
 import 'package:PiliPlus/pages/study/controller.dart';
 import 'package:PiliPlus/services/focus_mode.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
@@ -76,7 +77,9 @@ class _StudyPageState extends State<StudyPage> {
           ? '休息中'
           : focusing
           ? '专注中 ${focus.windowText}'
-          : '专注时段 ${focus.windowText}';
+          : Pref.focusEnabled
+          ? '当前不在专注时段 ${focus.windowText}'
+          : '专注模式未开启';
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -152,10 +155,10 @@ class _StudyPageState extends State<StudyPage> {
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                 ),
-                onPressed: focus.borrow15,
-                child: const Text(
-                  '预支 15 分钟',
-                  style: TextStyle(fontSize: 13),
+                onPressed: focus.canBorrow ? focus.borrow15 : null,
+                child: Text(
+                  focus.canBorrow ? '预支 15 分钟' : '已预支',
+                  style: const TextStyle(fontSize: 13),
                 ),
               ),
             ],
