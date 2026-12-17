@@ -37,7 +37,7 @@ jobs:
       - name: Build APK (arm64)
         run: |
           flutter build apk --release --target-platform android-arm64 \
-            --dart-define=pili.name=2.2.1 \
+            --dart-define=pili.name=2.2.1-custom \
             --dart-define=pili.code=1 \
             --dart-define=pili.time=$(date +%s) \
             --dart-define=pili.hash=$(git rev-parse --short HEAD)
