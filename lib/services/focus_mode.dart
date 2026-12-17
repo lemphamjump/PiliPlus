@@ -219,24 +219,29 @@ class FocusMode extends GetxService {
   }
 
   /// 预支 15 分钟额度，永久有效，欠款靠网课归还。
-  /// 整个应用生命周期内只能预支一次。
+  /// 上一次预支的欠款还清之前不能再次预支。
   void borrow15() {
-    if (Pref.focusBorrowUsed || borrowed.value > 0 || debt.value > 0) {
-      SmartDialog.showToast('预支机会已用完');
+    if (debt.value > 0) {
+      SmartDialog.showToast('上次预支还没还完，先看网课归还');
       return;
     }
     borrowed.value += 15 * 60;
     debt.value += 15 * 60;
-    GStorage.setting.put(SettingBoxKey.focusBorrowUsed, true);
     _save();
     SmartDialog.showToast('已预支 15 分钟，需要通过观看网课归还');
   }
 
-  bool get canBorrow =>
-      !Pref.focusBorrowUsed && borrowed.value == 0 && debt.value == 0;
+  bool get canBorrow => debt.value == 0;
 
-  /// 申请休息（5/10/15 分钟），休息期间不限额、也不累计
+  /// 有可用额度时才能申请休息（5/10/15 分钟），次数不限；
+  /// 休息期间不限额、也不累计。
+  bool get canBreak => totalCredit > 0;
+
   void requestBreak(int minutes) {
+    if (!canBreak) {
+      SmartDialog.showToast('先看网课攒点额度再休息');
+      return;
+    }
     _breakUntil = now.add(Duration(minutes: minutes));
     onBreak.value = true;
     SmartDialog.showToast('已进入休息，$minutes 分钟内不限额');

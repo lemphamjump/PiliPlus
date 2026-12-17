@@ -157,7 +157,7 @@ class _StudyPageState extends State<StudyPage> {
                 ),
                 onPressed: focus.canBorrow ? focus.borrow15 : null,
                 child: Text(
-                  focus.canBorrow ? '预支 15 分钟' : '已预支',
+                  focus.canBorrow ? '预支 15 分钟' : '欠款还完前不可预支',
                   style: const TextStyle(fontSize: 13),
                 ),
               ),
