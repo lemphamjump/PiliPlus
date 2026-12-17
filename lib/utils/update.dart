@@ -37,7 +37,12 @@ abstract final class Update {
       final data = res.data[0];
       final int latest =
           DateTime.parse(data['created_at']).millisecondsSinceEpoch ~/ 1000;
-      if (BuildConfig.buildTime >= latest) {
+      // 自己 fork 的 release 用同名 tag 表示当前版本，不再提示更新
+      final String tag = (data['tag_name'] ?? '').toString().replaceFirst(
+        RegExp(r'^v'),
+        '',
+      );
+      if (tag == BuildConfig.versionName || BuildConfig.buildTime >= latest) {
         if (!isAuto) {
           SmartDialog.showToast('已是最新版本');
         }
