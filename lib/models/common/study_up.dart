@@ -52,6 +52,14 @@ const List<StudyUp> studyUps = [
     fans: '4.1万',
   ),
   StudyUp(
+    mid: 23630128,
+    name: 'HuangFuRen',
+    subject: '高考物理',
+    avatar:
+        'https://i1.hdslb.com/bfs/face/ee9f604b328f538da350b939e41c80b6240ff1ec.png',
+    fans: '1299万',
+  ),
+  StudyUp(
     mid: 3493265319922503,
     name: 'illusiondreams',
     subject: '高考英语',
