@@ -17,6 +17,7 @@ class SetSwitchItem extends StatefulWidget {
   final EdgeInsetsGeometry? contentPadding;
   final TextStyle? titleStyle;
   final bool isSplit;
+  final bool enabled;
 
   const SetSwitchItem({
     super.key,
@@ -31,6 +32,7 @@ class SetSwitchItem extends StatefulWidget {
     this.contentPadding,
     this.titleStyle,
     this.isSplit = false,
+    this.enabled = true,
   });
 
   @override
@@ -59,6 +61,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   }
 
   Future<void> switchChange([bool? value]) async {
+    if (!widget.enabled) return;
     val = value ?? !val;
 
     if (val && widget.setKey == SettingBoxKey.badCertificateCallback) {
@@ -80,13 +83,16 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final titleStyle =
+    final baseTitleStyle =
         widget.titleStyle ??
         theme.textTheme.titleMedium!.copyWith(
           color: widget.onTap != null && !val
               ? theme.colorScheme.outline
               : null,
         );
+    final titleStyle = widget.enabled
+        ? baseTitleStyle
+        : baseTitleStyle.copyWith(color: theme.colorScheme.outline);
     final subTitleStyle = theme.textTheme.labelMedium!.copyWith(
       color: theme.colorScheme.outline,
     );
@@ -96,14 +102,18 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
       alignment: .centerRight,
       child: Switch(
         value: val,
-        onChanged: switchChange,
+        onChanged: widget.enabled ? switchChange : null,
       ),
     );
 
     Widget child(Widget? trailing) => ListTile(
       contentPadding: widget.contentPadding,
-      enabled: widget.onTap == null ? true : val,
-      onTap: widget.onTap == null ? switchChange : () => widget.onTap!(context),
+      enabled: widget.enabled && (widget.onTap == null ? true : val),
+      onTap: !widget.enabled
+          ? null
+          : widget.onTap == null
+          ? switchChange
+          : () => widget.onTap!(context),
       title: Text(widget.title, style: titleStyle),
       subtitle: widget.subtitle != null
           ? Text(widget.subtitle!, style: subTitleStyle)
@@ -123,10 +133,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
               color: theme.colorScheme.outline.withValues(alpha: .3),
             ),
           ),
-          Padding(
-            padding: const .only(left: 4, right: 24),
-            child: switchBtn,
-          ),
+          Padding(padding: const .only(left: 4, right: 24), child: switchBtn),
         ],
       );
     }

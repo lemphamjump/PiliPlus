@@ -66,10 +66,12 @@ class FocusMode extends GetxService {
   DateTime? _breakUntil;
   DateTime? _lastPersistAt;
   DateTime _lastBlockToast = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _wasLocked = false;
 
   /// 以网络时间为准的当前时间；未同步成功时退回系统时间。
-  DateTime get now =>
-      _timeSynced ? _serverBase.add(_sw.elapsed - _elapsedBase) : DateTime.now();
+  DateTime get now => _timeSynced
+      ? _serverBase.add(_sw.elapsed - _elapsedBase)
+      : DateTime.now();
 
   bool get enabled => Pref.focusEnabled;
 
@@ -78,6 +80,9 @@ class FocusMode extends GetxService {
   int get endMinute => Pref.focusEndMinute;
 
   int get totalCredit => earned.value + borrowed.value;
+
+  /// 专注时段内且不在休息中：界面锁定为网课页
+  bool get locked => isActive.value && !onBreak.value;
 
   @override
   void onInit() {
@@ -172,6 +177,17 @@ class FocusMode extends GetxService {
       _breakUntil = null;
       onBreak.value = false;
     }
+    final lockedNow = locked;
+    if (lockedNow && !_wasLocked) {
+      // 进入专注/休息结束：把设置、播放等已压栈页面弹回主页，
+      // 主页被网课页接管。
+      try {
+        if (Get.currentRoute != '/' && Get.key.currentState != null) {
+          Get.until((route) => route.isFirst);
+        }
+      } catch (_) {}
+    }
+    _wasLocked = lockedNow;
   }
 
   /// 刷新设置（开关、时段改动后调用）
@@ -244,6 +260,7 @@ class FocusMode extends GetxService {
     }
     _breakUntil = now.add(Duration(minutes: minutes));
     onBreak.value = true;
+    evaluate();
     SmartDialog.showToast('已进入休息，$minutes 分钟内不限额');
   }
 
@@ -303,7 +320,8 @@ class FocusMode extends GetxService {
     }
     _saveThrottled();
     if (need > 0 &&
-        DateTime.now().difference(_lastBlockToast) > const Duration(seconds: 8)) {
+        DateTime.now().difference(_lastBlockToast) >
+            const Duration(seconds: 8)) {
       _lastBlockToast = DateTime.now();
       SmartDialog.showToast('专注额度已用完，看会儿网课再回来');
     }

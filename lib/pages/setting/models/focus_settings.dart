@@ -5,33 +5,39 @@ import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
-List<SettingsModel> get focusSettings => [
-  SwitchModel(
-    title: '强专注模式',
-    subtitle: '设定时段内看普通视频要消耗网课换来的额度',
-    leading: const Icon(Icons.timer_outlined),
-    setKey: SettingBoxKey.focusEnabled,
-    defaultVal: false,
-    onChanged: (_) => FocusMode.instance.refresh(),
-  ),
-  NormalModel(
-    title: '开始时间',
-    getSubtitle: () => FocusMode.formatMinute(Pref.focusStartMinute),
-    leading: const Icon(Icons.play_circle_outline),
-    onTap: (context, setState) => _pickTime(context, setState, true),
-  ),
-  NormalModel(
-    title: '结束时间',
-    getSubtitle: () => FocusMode.formatMinute(Pref.focusEndMinute),
-    leading: const Icon(Icons.stop_circle_outlined),
-    onTap: (context, setState) => _pickTime(context, setState, false),
-  ),
-  const NormalModel(
-    title: '说明',
-    subtitle: '5 分钟网课 = 1 分钟普通视频；每天 4 点清零；可预支 15 分钟；0–10 点加助眠内容；时间以网络时间为准',
-    leading: Icon(Icons.info_outline),
-  ),
-];
+List<SettingsModel> get focusSettings {
+  final locked = FocusMode.instance.isActive.value;
+  return [
+    SwitchModel(
+      title: '强专注模式',
+      subtitle: '设定时段内看普通视频要消耗网课换来的额度',
+      leading: const Icon(Icons.timer_outlined),
+      setKey: SettingBoxKey.focusEnabled,
+      defaultVal: false,
+      onChanged: (_) => FocusMode.instance.refresh(),
+      enabled: !locked,
+    ),
+    NormalModel(
+      title: '开始时间',
+      getSubtitle: () => FocusMode.formatMinute(Pref.focusStartMinute),
+      leading: const Icon(Icons.play_circle_outline),
+      onTap: (context, setState) => _pickTime(context, setState, true),
+      enabled: !locked,
+    ),
+    NormalModel(
+      title: '结束时间',
+      getSubtitle: () => FocusMode.formatMinute(Pref.focusEndMinute),
+      leading: const Icon(Icons.stop_circle_outlined),
+      onTap: (context, setState) => _pickTime(context, setState, false),
+      enabled: !locked,
+    ),
+    const NormalModel(
+      title: '说明',
+      subtitle: '5 分钟网课 = 1 分钟普通视频；每天 4 点清零；可预支 15 分钟；0–10 点加助眠内容；时间以网络时间为准；专注时段内（含休息）不可修改设置',
+      leading: Icon(Icons.info_outline),
+    ),
+  ];
+}
 
 Future<void> _pickTime(
   BuildContext context,

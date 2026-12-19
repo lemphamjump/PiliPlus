@@ -11,6 +11,7 @@ class NormalItem extends StatefulWidget {
   final void Function(BuildContext context, VoidCallback setState)? onTap;
   final EdgeInsetsGeometry? contentPadding;
   final TextStyle? titleStyle;
+  final bool enabled;
 
   const NormalItem({
     this.title,
@@ -22,6 +23,7 @@ class NormalItem extends StatefulWidget {
     this.onTap,
     this.contentPadding,
     this.titleStyle,
+    this.enabled = true,
     super.key,
   }) : assert(title != null || getTitle != null);
 
@@ -42,14 +44,18 @@ class _NormalItemState extends State<NormalItem> {
         ),
       );
     }
+    final titleStyle = widget.titleStyle ?? theme.textTheme.titleMedium!;
     return ListTile(
       contentPadding: widget.contentPadding,
-      onTap: widget.onTap == null
+      enabled: widget.enabled,
+      onTap: widget.onTap == null || !widget.enabled
           ? null
           : () => widget.onTap!(context, refresh),
       title: Text(
         widget.title ?? widget.getTitle!(),
-        style: widget.titleStyle ?? theme.textTheme.titleMedium!,
+        style: widget.enabled
+            ? titleStyle
+            : titleStyle.copyWith(color: theme.colorScheme.outline),
       ),
       subtitle: subtitle,
       leading: widget.leading,

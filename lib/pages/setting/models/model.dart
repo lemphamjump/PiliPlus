@@ -59,6 +59,7 @@ class SplitModel extends SettingsModel {
     defaultVal: switchModel.defaultVal,
     onChanged: switchModel.onChanged,
     needReboot: switchModel.needReboot,
+    enabled: switchModel.enabled,
     leading: normalModel.leading,
     onTap: switchModel.onTap,
     contentPadding: contentPadding,
@@ -112,6 +113,7 @@ class NormalModel extends SettingsModel {
   final ValueGetter<String>? getSubtitle;
   final Widget Function(ThemeData theme)? getTrailing;
   final void Function(BuildContext context, VoidCallback setState)? onTap;
+  final bool enabled;
 
   const NormalModel({
     super.subtitle,
@@ -123,6 +125,7 @@ class NormalModel extends SettingsModel {
     this.getSubtitle,
     this.getTrailing,
     this.onTap,
+    this.enabled = true,
   }) : assert(title != null || getTitle != null);
 
   const NormalModel.split({
@@ -134,6 +137,7 @@ class NormalModel extends SettingsModel {
     this.getTitle,
     this.getSubtitle,
     this.getTrailing,
+    this.enabled = true,
   }) : onTap = null,
        assert(title != null || getTitle != null);
 
@@ -151,6 +155,7 @@ class NormalModel extends SettingsModel {
     leading: leading,
     getTrailing: getTrailing,
     onTap: onTap,
+    enabled: enabled,
     contentPadding: contentPadding,
     titleStyle: titleStyle,
   );
@@ -164,6 +169,7 @@ class SwitchModel extends SettingsModel {
   final ValueChanged<bool>? onChanged;
   final bool needReboot;
   final void Function(BuildContext context)? onTap;
+  final bool enabled;
 
   const SwitchModel({
     super.subtitle,
@@ -176,6 +182,7 @@ class SwitchModel extends SettingsModel {
     this.onChanged,
     this.needReboot = false,
     this.onTap,
+    this.enabled = true,
   });
 
   const SwitchModel.split({
@@ -184,6 +191,7 @@ class SwitchModel extends SettingsModel {
     this.needReboot = false,
     this.onChanged,
     this.onTap,
+    this.enabled = true,
   }) : title = null;
 
   @override
@@ -199,6 +207,7 @@ class SwitchModel extends SettingsModel {
     defaultVal: defaultVal,
     onChanged: onChanged,
     needReboot: needReboot,
+    enabled: enabled,
     leading: leading,
     onTap: onTap,
     contentPadding: contentPadding,
