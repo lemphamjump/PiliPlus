@@ -28,7 +28,7 @@ List<SettingsModel> get focusSettings => [
   ),
   const NormalModel(
     title: '说明',
-    subtitle: '25 分钟网课 = 1 分钟普通视频；每天 4 点清零；可预支 15 分钟；0–10 点加助眠内容；时间以网络时间为准',
+    subtitle: '5 分钟网课 = 1 分钟普通视频；每天 4 点清零；可预支 15 分钟；0–10 点加助眠内容；时间以网络时间为准',
     leading: Icon(Icons.info_outline),
   ),
 ];

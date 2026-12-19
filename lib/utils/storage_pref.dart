@@ -408,7 +408,7 @@ abstract final class Pref {
   static int get focusCreditBorrowed =>
       _setting.get(SettingBoxKey.focusCreditBorrowed, defaultValue: 0);
 
-  /// 预支欠款（秒），永久累计，由网课观看时长按 25:1 归还
+  /// 预支欠款（秒），永久累计，由网课观看时长按 5:1 归还
   static int get focusDebt =>
       _setting.get(SettingBoxKey.focusDebt, defaultValue: 0);
 

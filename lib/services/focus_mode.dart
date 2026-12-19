@@ -11,7 +11,7 @@ import 'package:get/get.dart';
 /// 网课时长换普通视频额度的专注模式。
 ///
 /// 规则：
-///  - 25 分钟网课 = 1 分钟普通视频；
+///  - 5 分钟网课 = 1 分钟普通视频；
 ///  - 每日 4 点清零「今日额度」和「今日网课时长」，欠款永久累计；
 ///  - 可预支 15 分钟，永久有效，由网课时长按同样比例归还；
 ///  - 网课/助眠 UP 主的视频随时可看，普通视频在专注时段内需消耗额度；
@@ -204,8 +204,8 @@ class FocusMode extends GetxService {
     if (seconds <= 0) return;
     studyToday.value += seconds;
     _remainder += seconds;
-    final gained = _remainder ~/ 25;
-    _remainder %= 25;
+    final gained = _remainder ~/ 5;
+    _remainder %= 5;
     if (gained > 0) {
       var rest = gained;
       if (debt.value > 0) {

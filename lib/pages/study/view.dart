@@ -126,7 +126,7 @@ class _StudyPageState extends State<StudyPage> {
           ),
           const SizedBox(height: 2),
           Text(
-            '25 分钟网课 = 1 分钟普通视频，额度每天 4 点清零',
+            '5 分钟网课 = 1 分钟普通视频，额度每天 4 点清零',
             style: TextStyle(fontSize: 11, color: colorScheme.outline),
           ),
           Row(
