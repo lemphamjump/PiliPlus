@@ -126,16 +126,23 @@ class _StudyPageState extends State<StudyPage> {
           ),
           const SizedBox(height: 2),
           Text(
-            '5 分钟网课 = 1 分钟普通视频，额度每天 4 点清零',
+            '5 分钟网课 = 1 分钟普通视频；休息按分钟扣额度，额度每天 4 点清零',
             style: TextStyle(fontSize: 11, color: colorScheme.outline),
           ),
           Row(
             children: [
               PopupMenuButton<int>(
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 5, child: Text('休息 5 分钟')),
-                  PopupMenuItem(value: 10, child: Text('休息 10 分钟')),
-                  PopupMenuItem(value: 15, child: Text('休息 15 分钟')),
+                itemBuilder: (_) => [
+                  for (final m in const [5, 10, 15])
+                    PopupMenuItem(
+                      value: m,
+                      enabled: focus.canBreakMinutes(m),
+                      child: Text(
+                        focus.canBreakMinutes(m)
+                            ? '休息 $m 分钟'
+                            : '休息 $m 分钟（额度不足）',
+                      ),
+                    ),
                 ],
                 onSelected: focus.requestBreak,
                 child: Padding(

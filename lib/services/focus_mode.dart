@@ -249,19 +249,33 @@ class FocusMode extends GetxService {
 
   bool get canBorrow => debt.value == 0;
 
-  /// 有可用额度时才能申请休息（5/10/15 分钟），次数不限；
-  /// 休息期间不限额、也不累计。
-  bool get canBreak => totalCredit > 0;
+  /// 可用额度是否足够支付指定时长的休息（1 分钟休息 = 1 分钟额度）
+  bool canBreakMinutes(int minutes) => totalCredit >= minutes * 60;
 
+  /// 申请休息会立即按休息时长扣除可用额度，额度不足不能申请；
+  /// 休息期间不限额、也不累计。
   void requestBreak(int minutes) {
-    if (!canBreak) {
-      SmartDialog.showToast('先看网课攒点额度再休息');
+    final cost = minutes * 60;
+    if (!canBreakMinutes(minutes)) {
+      SmartDialog.showToast('可用额度不足 $minutes 分钟，先看网课攒额度');
       return;
     }
+    var need = cost;
+    if (earned.value > 0) {
+      final use = need > earned.value ? earned.value : need;
+      earned.value -= use;
+      need -= use;
+    }
+    if (need > 0 && borrowed.value > 0) {
+      final use = need > borrowed.value ? borrowed.value : need;
+      borrowed.value -= use;
+      need -= use;
+    }
+    _save();
     _breakUntil = now.add(Duration(minutes: minutes));
     onBreak.value = true;
     evaluate();
-    SmartDialog.showToast('已进入休息，$minutes 分钟内不限额');
+    SmartDialog.showToast('已扣除 $minutes 分钟额度，休息 $minutes 分钟');
   }
 
   bool get hasBreak => _breakUntil != null && now.isBefore(_breakUntil!);

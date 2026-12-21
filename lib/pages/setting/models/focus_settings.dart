@@ -33,7 +33,7 @@ List<SettingsModel> get focusSettings {
     ),
     const NormalModel(
       title: '说明',
-      subtitle: '5 分钟网课 = 1 分钟普通视频；每天 4 点清零；可预支 15 分钟；0–10 点加助眠内容；时间以网络时间为准；专注时段内（含休息）不可修改设置',
+      subtitle: '5 分钟网课 = 1 分钟普通视频；申请休息按分钟扣额度，额度不足不能休息；每天 4 点清零；可预支 15 分钟；0–10 点加助眠内容；时间以网络时间为准；专注时段内（含休息）不可修改设置',
       leading: Icon(Icons.info_outline),
     ),
   ];
