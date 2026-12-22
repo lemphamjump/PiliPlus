@@ -20,6 +20,14 @@ class StudyUp {
 
 const List<StudyUp> studyUps = [
   StudyUp(
+    mid: 14229967,
+    name: '一数',
+    subject: '高中数学',
+    avatar:
+        'https://i1.hdslb.com/bfs/face/812281bada7d323c23c6e1e2e92749bd29b7d7c6.jpg',
+    fans: '2718.7万',
+  ),
+  StudyUp(
     mid: 2918884,
     name: 'ToMath小火车',
     subject: '高中数学',
