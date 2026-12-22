@@ -16,15 +16,18 @@ class StudyController extends GetxController {
   RxList<SpaceArchiveItem> itemsOf(int mid) =>
       _items.putIfAbsent(mid, () => <SpaceArchiveItem>[].obs);
 
-  RxBool loadingOf(int mid) =>
-      _loading.putIfAbsent(mid, () => false.obs);
+  RxBool loadingOf(int mid) => _loading.putIfAbsent(mid, () => false.obs);
 
-  RxnString errorOf(int mid) =>
-      _error.putIfAbsent(mid, () => RxnString());
+  RxnString errorOf(int mid) => _error.putIfAbsent(mid, () => RxnString());
 
   @override
   void onInit() {
     super.onInit();
+    sync();
+  }
+
+  /// 老师列表变化后补加载新增老师的投稿；已加载的保持缓存。
+  void sync() {
     for (final up in allStudyUps) {
       load(up);
     }

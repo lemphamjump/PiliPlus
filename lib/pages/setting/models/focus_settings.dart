@@ -1,8 +1,10 @@
 import 'package:PiliPlus/pages/setting/models/model.dart';
+import 'package:PiliPlus/pages/study/manage.dart';
 import 'package:PiliPlus/services/focus_mode.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 List<SettingsModel> get focusSettings {
@@ -16,6 +18,13 @@ List<SettingsModel> get focusSettings {
       defaultVal: false,
       onChanged: (_) => FocusMode.instance.refresh(),
       enabled: !locked,
+    ),
+    NormalModel(
+      title: '管理网课老师',
+      subtitle: '按 UID 增删老师和学科（专注时段内不可修改）',
+      leading: const Icon(Icons.groups_outlined),
+      enabled: !locked,
+      onTap: (context, setState) => Get.to(const StudyUpManagePage()),
     ),
     NormalModel(
       title: '开始时间',

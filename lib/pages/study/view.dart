@@ -62,7 +62,13 @@ class _StudyPageState extends State<StudyPage> {
               ],
             );
           }),
-          for (final up in studyUps) _buildSection(up, colorScheme),
+          Obx(
+            () => Column(
+              children: [
+                for (final up in studyUps) _buildSection(up, colorScheme),
+              ],
+            ),
+          ),
         ],
       ),
     );

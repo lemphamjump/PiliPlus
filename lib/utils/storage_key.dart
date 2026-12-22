@@ -89,6 +89,8 @@ abstract final class SettingBoxKey {
       focusDayKey = 'focusDayKey',
       focusBorrowUsed = 'focusBorrowUsed',
       focusBreakDay = 'focusBreakDay',
+      customStudyUps = 'customStudyUps',
+      hiddenStudyUps = 'hiddenStudyUps',
       showVideoReply = 'showVideoReply',
       showBangumiReply = 'showBangumiReply',
       alwaysExpandIntroPanel = 'alwaysExapndIntroPanel',
