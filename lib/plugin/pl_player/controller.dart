@@ -1090,7 +1090,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
           this.position.value = posInSeconds;
 
-          if (FocusMode.instance.onPlaybackPosition(
+          // 暂停时拖动进度条不算实际播放，驻留由播放页单独计时。
+          if (playerStatus.isPlaying && FocusMode.instance.onPlaybackPosition(
             FocusMode.instance.currentOwnerMid,
             posInSeconds,
           )) {

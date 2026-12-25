@@ -27,6 +27,8 @@ import 'package:PiliPlus/pages/episode_panel/view.dart';
 import 'package:PiliPlus/pages/video/ai_conclusion/view.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:PiliPlus/services/focus_mode.dart';
+import 'package:PiliPlus/models/common/study_up.dart';
+import 'package:PiliPlus/services/study_pause_clock.dart';
 import 'package:PiliPlus/pages/video/introduction/local/controller.dart';
 import 'package:PiliPlus/pages/video/introduction/local/view.dart';
 import 'package:PiliPlus/pages/video/introduction/pgc/controller.dart';
@@ -176,8 +178,40 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     }
 
     videoSourceInit();
-
+    if (videoDetailController.isUgc && !videoDetailController.isFileSource) {
+      _pauseTimer = Timer.periodic(const Duration(seconds: 1), (_) => _samplePause());
+    }
     addObserverMobile(this);
+  }
+
+  final _pauseClock = StudyPauseClock();
+  final _monotonic = Stopwatch()..start();
+  Timer? _pauseTimer;
+
+  void _samplePause() {
+    final player = plPlayerController;
+    if (!mounted || !isShowing || player == null ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+        ModalRoute.of(context)?.isCurrent != true || player.isPipMode) {
+      _pauseClock.suspend();
+      return;
+    }
+    if (player.playerStatus.isPlaying) {
+      _pauseClock.reset();
+      return;
+    }
+    final focus = FocusMode.instance;
+    final detail = ugcIntroController.videoDetail.value;
+    final seconds = _pauseClock.sample(
+      _monotonic.elapsed,
+      (videoDetailController.bvid, videoDetailController.cid.value),
+      eligible: player.playerStatus.isPaused &&
+          player.videoPlayerController != null &&
+          focus.isActive.value && !focus.onBreak.value &&
+          detail.bvid == videoDetailController.bvid &&
+          studyUpOf(detail.owner?.mid) != null,
+    );
+    if (seconds > 0) focus.addStudySeconds(seconds);
   }
 
   // 获取视频资源，初始化播放器
@@ -197,6 +231,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _pauseClock.suspend();
     final isResume = state == .resumed;
     final ctr = videoDetailController.plPlayerController..visible = isResume;
     if (isResume) {
@@ -228,6 +263,16 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   // 播放器状态监听
   Future<void> playerListener(PlayerStatus status) async {
+    if (_pauseTimer != null && isShowing) {
+      if (status.isPlaying) {
+        if (_pauseClock.hasPause) FocusMode.instance.resetPlaybackBaseline();
+        _pauseClock.reset();
+      } else if (status.isPaused) {
+        _samplePause();
+      } else {
+        _pauseClock.suspend();
+      }
+    }
     _overlayContext?.refresh();
 
     final state = videoDetailController.scrollKey.currentState;
@@ -336,6 +381,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   @override
   void dispose() {
+    _pauseTimer?.cancel();
+    _pauseTimer = null;
     _clearOverlay();
 
     plPlayerController
@@ -380,6 +427,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   void didPushNext() {
     super.didPushNext();
     isShowing = false;
+    _pauseClock.suspend();
 
     removeObserverMobile(this);
 

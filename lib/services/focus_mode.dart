@@ -288,6 +288,9 @@ class FocusMode extends GetxService {
     return totalCredit <= 0;
   }
 
+  // 暂停时间单独结算，恢复播放时不能再按进度回调补记一次。
+  void resetPlaybackBaseline() => _lastTickElapsed = _tickSw.elapsed;
+
   /// 播放器每前进一秒调用一次。
   /// 返回 true 表示额度耗尽，调用方应暂停播放。
   bool onPlaybackPosition(int? mid, int posSeconds) {
